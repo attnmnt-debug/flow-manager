@@ -1,3 +1,67 @@
 spring:
   application:
     name: flow-manager
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/flow_manager_db
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  servlet:
+    multipart:
+      max-file-size: 50MB    # Максимальный размер одного загружаемого файла по REST (по умолчанию у Spring всего 1 МБ!)
+      max-request-size: 50MB # Максимальный общий размер multipart-запроса
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+
+    consumer:
+      group-id: flow-manager-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    listener:
+      ack-mode: manual
+
+server:
+  port: 8080 # Главный входной REST-порт нашего сервиса (Eureka на 8761, конвертер на 8081, Kafka UI на 8085)
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  input-bucket: ${MINIO_INPUT_BUCKET:input-files}
+  output-bucket: ${MINIO_OUTPUT_BUCKET:converted-files}
+
+# Названия топиков Kafka (строго те же самые, на которые настроен file-converter-service!)
+app:
+  kafka:
+    topics:
+      to-convert: file-conversion-requests
+      converted: file-conversion-results

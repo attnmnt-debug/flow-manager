@@ -1,0 +1,107 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-init-schema
+      author: dev
+      changes:
+        # 1. Таблица задач конвертации файлов (бизнес-состояние)
+        - createTable:
+            tableName: file_tasks
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: original_file_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: source_bucket
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: source_object_key
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(32) # PROCESSING, COMPLETED, FAILED
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_bucket
+                  type: VARCHAR(255) # Заполнится, когда придёт ответ SUCCESS
+              - column:
+                  name: target_object_key
+                  type: VARCHAR(512) # Заполнится, когда придёт ответ SUCCESS
+              - column:
+                  name: error_message
+                  type: TEXT         # Заполнится, когда придёт ответ FAILED
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
+
+        # 2. Таблица Transactional Inbox (идемпотентность приёма ответов из Kafka)
+        - createTable:
+            tableName: inbox_events
+            columns:
+              - column:
+                  name: event_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: processed_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
+
+        # 3. Таблица Transactional Outbox (гарантированная отправка задач на конвертацию)
+        - createTable:
+            tableName: outbox_events
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: topic
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: message_key
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
+              - column:
+                  name: locked_until
+                  type: TIMESTAMPTZ
+              - column:
+                  name: published_at
+                  type: TIMESTAMPTZ
