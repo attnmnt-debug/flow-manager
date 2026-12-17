@@ -25,12 +25,8 @@ import java.util.UUID;
 public class FileFlowService {
 
     private final FileTaskRepository fileTaskRepository;
-    private final OutboxEventRepository outboxEventRepository;
     private final MinioStorageService minioStorageService;
-    private final ObjectMapper objectMapper;
-
-    @Value("${app.kafka.topics.to-convert}")
-    private String toConvertTopic;
+    private final TaskOutboxService taskOutboxService;
 
     public FileTaskResponse submitFileForConversion(MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -41,42 +37,7 @@ public class FileFlowService {
         String sourceBucket = minioStorageService.getInputBucket();
         String originalName = file.getOriginalFilename() !=null ? file.getOriginalFilename() : "unknown";
 
-        return saveTaskAndOutboxAtomically(originalName, sourceBucket, sourceObjectKey);
-    }
-
-    @Transactional
-    protected FileTaskResponse saveTaskAndOutboxAtomically(String originalName, String sourceBucket, String sourceObjectKey) {
-        UUID taskId = UUID.randomUUID();
-        Instant now = Instant.now();
-
-        FileTask task = FileTask.builder()
-                .id(taskId)
-                .originalFileName(originalName)
-                .sourceBucket(sourceBucket)
-                .sourceObjectKey(sourceObjectKey)
-                .status(FileStatus.PROCESSING)
-                .createdAt(now)
-                .updatedAt(now)
-                .build();
-        fileTaskRepository.save(task);
-
-        FileConversionRequestEvent requestEvent = new FileConversionRequestEvent(
-                taskId,
-                sourceBucket,
-                sourceObjectKey
-        );
-
-        OutboxEvent outboxEvent = OutboxEvent.builder()
-                .id(UUID.randomUUID())
-                .topic(toConvertTopic)
-                .messageKey(taskId.toString())
-                .payload(objectMapper.writeValueAsString(requestEvent))
-                .createdAt(now)
-                .build();
-        outboxEventRepository.save(outboxEvent);
-
-        log.info("Создана задача {} на конвертацию файла '{}' ->поставлена в Outbox", taskId, originalName);
-        return FileTaskResponse.from(task);
+        return taskOutboxService.saveTaskAndOutboxAtomically(originalName, sourceBucket, sourceObjectKey);
     }
 
     @Transactional(readOnly = true)
