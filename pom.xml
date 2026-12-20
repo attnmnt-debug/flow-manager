@@ -32,6 +32,18 @@
 	</properties>
 	<dependencies>
 
+		<!-- OpenFeign: декларативный REST-клиент для обращения в subscription-service по имени в Eureka -->
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+		</dependency>
+
+		<!-- Spring Data Redis: для кеширования подписки пользователя (@Cacheable / @CacheEvict) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis</artifactId>
+		</dependency>
+
 		<!-- Клиент для работы с объектным хранилищем S3 / MinIO -->
 		<dependency>
 			<groupId>io.minio</groupId>

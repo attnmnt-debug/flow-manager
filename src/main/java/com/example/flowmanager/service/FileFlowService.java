@@ -1,22 +1,17 @@
 package com.example.flowmanager.service;
 
 
-import com.example.flowmanager.dto.FileConversionRequestEvent;
 import com.example.flowmanager.dto.FileTaskResponse;
+import com.example.flowmanager.dto.SubscriptionResponse;
 import com.example.flowmanager.entity.FileStatus;
 import com.example.flowmanager.entity.FileTask;
-import com.example.flowmanager.entity.OutboxEvent;
 import com.example.flowmanager.repository.FileTaskRepository;
-import com.example.flowmanager.repository.OutboxEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import tools.jackson.databind.ObjectMapper;
 
-import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -24,13 +19,25 @@ import java.util.UUID;
 @Slf4j
 public class FileFlowService {
 
+    private static final long MAX_FREE_FILE_SIZE = 100L * 1024 * 1024;
+
     private final FileTaskRepository fileTaskRepository;
     private final MinioStorageService minioStorageService;
     private final TaskOutboxService taskOutboxService;
+    private final SubscriptionCacheService subscriptionCacheService;
 
-    public FileTaskResponse submitFileForConversion(MultipartFile file) {
+    public FileTaskResponse submitFileForConversion(String userLogin, MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Файл не должен быть пустым");
+        }
+
+        SubscriptionResponse subscription = subscriptionCacheService.getUserSubscription(userLogin);
+        boolean isPaid = "PAID".equalsIgnoreCase(subscription.type());
+
+        if (!isPaid && file.getSize() > MAX_FREE_FILE_SIZE) {
+            throw new IllegalArgumentException(
+                    "Превышен лимит 100МБ для бесплатной подписки (FREE). Оформите PAID-подписку для загрузки больших файлов."
+            );
         }
 
         String sourceObjectKey = minioStorageService.uploadInputFile(file);
