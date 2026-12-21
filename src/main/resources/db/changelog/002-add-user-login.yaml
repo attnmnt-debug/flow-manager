@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-user-login
+      author: dev
+      changes:
+        - addColumn:
+            tableName: file_tasks
+            columns:
+              - column:
+                  name: user_login
+                  type: VARCHAR(100)

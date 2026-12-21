@@ -21,17 +21,20 @@ public class FileController {
     private final FileFlowService fileFlowService;
 
     @GetMapping("/{taskId}")
-    public ResponseEntity<FileTaskResponse> getStatus(@PathVariable UUID taskId) {
-        return ResponseEntity.ok(fileFlowService.getTaskStatus(taskId));
+    public ResponseEntity<FileTaskResponse> getStatus(
+            @RequestHeader("X-User-Login") String userLogin,
+            @PathVariable UUID taskId) {
+        return ResponseEntity.ok(fileFlowService.getTaskStatus(userLogin, taskId));
     }
 
     @GetMapping("/{taskId}/download")
-    public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID taskId) {
-        FileFlowService.DownloadedPdf pdf = fileFlowService.downloadConvertedPdf(taskId);
+    public ResponseEntity<byte[]> downloadPdf(
+            @RequestHeader("X-User-Login") String userLogin,
+            @PathVariable UUID taskId) {
+        FileFlowService.DownloadedPdf pdf = fileFlowService.downloadConvertedPdf(userLogin, taskId);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
-
         headers.setContentDisposition(
                 ContentDisposition.attachment()
                         .filename(pdf.fileName(), StandardCharsets.UTF_8)

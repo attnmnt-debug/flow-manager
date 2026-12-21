@@ -3,7 +3,7 @@ package com.example.flowmanager.service;
 
 import com.example.flowmanager.dto.FileTaskResponse;
 import com.example.flowmanager.dto.SubscriptionResponse;
-import com.example.flowmanager.entity.FileStatus;
+import com.example.flowmanager.enums.FileStatus;
 import com.example.flowmanager.entity.FileTask;
 import com.example.flowmanager.repository.FileTaskRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -32,9 +33,11 @@ public class FileFlowService {
         }
 
         SubscriptionResponse subscription = subscriptionCacheService.getUserSubscription(userLogin);
-        boolean isPaid = "PAID".equalsIgnoreCase(subscription.type());
+        boolean isActivePaid = "PAID".equalsIgnoreCase(subscription.type())
+                && subscription.expiresAt() != null
+                && subscription.expiresAt().isAfter(Instant.now());
 
-        if (!isPaid && file.getSize() > MAX_FREE_FILE_SIZE) {
+        if (!isActivePaid && file.getSize() > MAX_FREE_FILE_SIZE) {
             throw new IllegalArgumentException(
                     "Превышен лимит 100МБ для бесплатной подписки (FREE). Оформите PAID-подписку для загрузки больших файлов."
             );
@@ -44,20 +47,20 @@ public class FileFlowService {
         String sourceBucket = minioStorageService.getInputBucket();
         String originalName = file.getOriginalFilename() !=null ? file.getOriginalFilename() : "unknown";
 
-        return taskOutboxService.saveTaskAndOutboxAtomically(originalName, sourceBucket, sourceObjectKey);
+        return taskOutboxService.saveTaskAndOutboxAtomically(userLogin, originalName,sourceBucket, sourceObjectKey);
     }
 
     @Transactional(readOnly = true)
-    public FileTaskResponse getTaskStatus(UUID taskId) {
-        FileTask task = fileTaskRepository.findById(taskId)
+    public FileTaskResponse getTaskStatus(String userLogin, UUID taskId) {
+        FileTask task = fileTaskRepository.findByIdAndUserLogin(taskId, userLogin)
                 .orElseThrow(() -> new IllegalArgumentException("Задача с ID " + taskId + " не найдена"));
         return FileTaskResponse.from(task);
     }
 
 
     @Transactional(readOnly = true)
-    public DownloadedPdf downloadConvertedPdf(UUID taskId) {
-        FileTask task = fileTaskRepository.findById(taskId)
+    public DownloadedPdf downloadConvertedPdf(String userLogin, UUID taskId) {
+        FileTask task = fileTaskRepository.findByIdAndUserLogin(taskId, userLogin)
                 .orElseThrow(() -> new IllegalArgumentException("Задача с ID " + taskId + "не найдена"));
 
         if (task.getStatus() == FileStatus.PROCESSING) {

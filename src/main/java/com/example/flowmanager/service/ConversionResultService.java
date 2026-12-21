@@ -2,7 +2,7 @@ package com.example.flowmanager.service;
 
 
 import com.example.flowmanager.dto.FileConversionResultEvent;
-import com.example.flowmanager.entity.FileStatus;
+import com.example.flowmanager.enums.FileStatus;
 import com.example.flowmanager.entity.FileTask;
 import com.example.flowmanager.repository.FileTaskRepository;
 import com.example.flowmanager.repository.InboxEventRepository;
