@@ -66,3 +66,13 @@ app:
       to-convert: file-conversion-requests
       converted: file-conversion-results
       subscription-expired: subscription-expired # Новый топик для инвалидации кеша Redis при истечении подписки
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}

@@ -32,6 +32,19 @@
 	</properties>
 	<dependencies>
 
+		<!-- Spring Boot Actuator: служебные эндпоинты здоровья и метрик (/actuator/**) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+		<!-- Micrometer Prometheus: переводит метрики JVM и HTTP в текстовый формат Prometheus -->
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+
+
 		<!-- OpenFeign: декларативный REST-клиент для обращения в subscription-service по имени в Eureka -->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
