@@ -1,6 +1,6 @@
 package com.example.flowmanager.dto;
 
-import com.example.flowmanager.entity.FileStatus;
+import com.example.flowmanager.enums.FileStatus;
 import com.example.flowmanager.entity.FileTask;
 
 import java.time.Instant;

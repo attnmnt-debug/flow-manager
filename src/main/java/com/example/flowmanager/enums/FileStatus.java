@@ -1,4 +1,4 @@
-package com.example.flowmanager.entity;
+package com.example.flowmanager.enums;
 
 public enum FileStatus {
     PROCESSING,

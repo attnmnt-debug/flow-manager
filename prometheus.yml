@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s # Как часто Prometheus забирает метрики (5 секунд — чтобы графики в Grafana сразу ожили)
+
+scrape_configs:
+  - job_name: "flow-manager"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      # host.docker.internal указывает из контейнера Docker на твой локальный компьютер, где запущен FlowManager (:8080)
+      - targets: ["host.docker.internal:8080"]

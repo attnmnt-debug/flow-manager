@@ -3,7 +3,7 @@ package com.example.flowmanager.service;
 
 import com.example.flowmanager.dto.FileConversionRequestEvent;
 import com.example.flowmanager.dto.FileTaskResponse;
-import com.example.flowmanager.entity.FileStatus;
+import com.example.flowmanager.enums.FileStatus;
 import com.example.flowmanager.entity.FileTask;
 import com.example.flowmanager.entity.OutboxEvent;
 import com.example.flowmanager.repository.FileTaskRepository;
@@ -31,12 +31,13 @@ public class TaskOutboxService {
     private String toConvertTopic;
 
     @Transactional
-    public FileTaskResponse saveTaskAndOutboxAtomically(String originalName, String sourceBucket, String sourceObjectKey) {
+    public FileTaskResponse saveTaskAndOutboxAtomically(String userLogin, String originalName, String sourceBucket, String sourceObjectKey) {
         UUID taskId = UUID.randomUUID();
         Instant now = Instant.now();
 
         FileTask task = FileTask.builder()
                 .id(taskId)
+                .userLogin(userLogin)
                 .originalFileName(originalName)
                 .sourceBucket(sourceBucket)
                 .sourceObjectKey(sourceObjectKey)

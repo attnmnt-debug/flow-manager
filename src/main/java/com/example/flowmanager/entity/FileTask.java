@@ -1,6 +1,7 @@
 package com.example.flowmanager.entity;
 
 
+import com.example.flowmanager.enums.FileStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -46,4 +47,7 @@ public class FileTask {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Column(name = "user_login")
+    private String userLogin;
 }
